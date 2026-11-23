@@ -32,7 +32,9 @@ This warning appears because the app is open-source and not digitally signed wit
 - **Dedicated Workspace:** Runs as a standalone app with its own icon, keeping your AI workflow separate from Chrome tabs.
 - **Global Hotkey (Toggle):** Press `Cmd+Shift+A` (Mac) or `Ctrl+Shift+A` (Win) to instantly show/hide the window from anywhere.
 - **Quick New Chat:** Press `Cmd+Shift+N` (Mac) or `Ctrl+Shift+N` (Win) to jump straight to a new conversation in your current mode.
-- **System Tray Support:** Minimizing or closing the window sends it to the system tray, keeping your session alive in the background.
+- **System Tray Support:** Closing the window keeps the app running in the system tray (the menu bar on macOS), so your session stays alive. Click the tray icon to show or hide the window; choose **Quit** in its menu to exit.
+- **Single Window:** Opening the app again brings the running window to the front.
+- **Safe Links:** Links to websites other than AI Studio, Gemini and Google sign-in open in your default browser.
 - **Auto-Updates:** The app automatically checks for new versions on startup.
 - **Always on Top:** Toggle pin-mode via `Cmd/Ctrl+T` to keep the AI floating over your code editor.
 
@@ -100,11 +102,11 @@ If you encounter login issues:
 
 1.  **Clear Cache:** Quit the app and delete its data folders:
     - **Windows:** `%LOCALAPPDATA%\com.homielab.aistudio`
-    - **Mac:** `~/Library/WebKit/com.homielab.aistudio` and `~/Library/Caches/com.homielab.aistudio`
+    - **Mac:** `~/Library/WebKit/com.homielab.aistudio`, `~/Library/Caches/com.homielab.aistudio` and `~/Library/HTTPStorages/com.homielab.aistudio.binarycookies`
 2.  Restart the app.
 
 **First Run**
-On the first launch, you will be asked to choose your preferred interface (AI Studio or Gemini). You can change this later in the **View** menu.
+On the first launch, you will be asked to choose your preferred interface (AI Studio or Gemini). You can change this later in the **View** menu. Your choice is kept in the app's data folder (`~/Library/Application Support/com.homielab.aistudio` on macOS, `%APPDATA%\com.homielab.aistudio` on Windows).
 
 ## ⚠️ Disclaimer
 
