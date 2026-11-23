@@ -1,7 +1,8 @@
 name: Release
 
 # Runs once per version tag: builds the macOS and Windows installers, then
-# creates a draft GitHub release with them and the updater's latest.json.
+# creates a draft GitHub release with them, the updater's latest.json, and
+# latest.yml / latest-mac.yml for the Electron versions (1.5.x and older).
 # Publishing the draft is what makes installed apps update.
 on:
   push:
@@ -121,6 +122,8 @@ jobs:
             cp "$bundle"/dmg/*.dmg "dist/ai-studio-desktop-$VERSION-mac-arm64.dmg"
             cp "$bundle"/macos/*.app.tar.gz "dist/ai-studio-desktop-$VERSION-mac-arm64.app.tar.gz"
             cp "$bundle"/macos/*.app.tar.gz.sig "dist/ai-studio-desktop-$VERSION-mac-arm64.app.tar.gz.sig"
+            # The Electron versions update from a zip of the signed, stapled app.
+            ditto -c -k --sequesterRsrc --keepParent "$bundle"/macos/*.app "dist/ai-studio-desktop-$VERSION-mac-arm64.zip"
           else
             cp "$bundle"/nsis/*-setup.exe "dist/ai-studio-desktop-setup-$VERSION.exe"
             cp "$bundle"/nsis/*-setup.exe.sig "dist/ai-studio-desktop-setup-$VERSION.exe.sig"
@@ -150,11 +153,13 @@ jobs:
           pattern: release-*
           merge-multiple: true
 
-      - name: Write the release notes and latest.json
+      - name: Write the release notes and update files
         run: |
           version="${GITHUB_REF_NAME#v}"
           bash scripts/release-manifest.sh "$version" dist \
             "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME" > latest.json
+          bash scripts/electron-update-files.sh mac "$version" dist > latest-mac.yml
+          bash scripts/electron-update-files.sh windows "$version" dist > latest.yml
           bash scripts/release-manifest.sh --notes "$version" > notes.md
           rm dist/*.sig
           echo "VERSION=$version" >> "$GITHUB_ENV"
@@ -162,4 +167,4 @@ jobs:
       - name: Create the draft release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$VERSION" --notes-file notes.md dist/* latest.json
+        run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$VERSION" --notes-file notes.md dist/* latest.json latest.yml latest-mac.yml

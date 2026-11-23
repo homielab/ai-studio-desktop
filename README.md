@@ -53,6 +53,8 @@ This warning appears because the Windows installer is open-source and not digita
 2. Click **"More Info"**.
 3. Click the **"Run Anyway"** button.
 
+**Updating from 1.5 or older:** the old app offers the update by itself. Afterwards, sign in to Google once more; on a Mac, open the app again after it closes.
+
 ## ⌨️ Shortcuts
 
 | Feature                           | macOS              | Windows            |
