@@ -10,7 +10,7 @@
 - Check for Updates in the Help menu; a downloaded update asks to restart now or later.
 
 ### Changed
-- The app has been rebuilt from the ground up: a much smaller download that starts faster and uses less memory. You will need to sign in to Google once more.
+- The app has been rebuilt from the ground up: the download shrank from 119 MB to about 3 MB and the window opens about twice as fast. You will need to sign in to Google once more.
 - Versions 1.5 and older update to this one by themselves. On a Mac the app closes after the update: open it again.
 - Links to other websites now always open in your default browser.
 
