@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Settings</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; padding: 14px 22px; margin: 0; background-color: #f5f5f5; color: #333; user-select: none; cursor: default; font-size: 14px; }
+    h2 { margin: 0 0 4px; font-size: 1em; color: #888; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; font-size: 0.75em; }
+    section { margin-bottom: 14px; }
+    .row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e0e0e0; }
+    .row:last-child { border-bottom: none; }
+    button { font: inherit; font-size: 0.9em; padding: 3px 10px; border: 1px solid #ccc; border-radius: 5px; background: #fff; color: inherit; }
+    button.key { min-width: 140px; font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-weight: bold; }
+    button.key.recording { border-color: #1a73e8; color: #1a73e8; }
+    .error { color: #c5221f; font-size: 0.85em; min-height: 1.2em; margin-top: 4px; }
+    .hint { color: #888; font-size: 0.8em; }
+    .actions { display: flex; justify-content: space-between; align-items: center; }
+    @media (prefers-color-scheme: dark) {
+      body { background-color: #222; color: #eee; }
+      .row { border-bottom-color: #3a3a3a; }
+      button { background: #3a3a3a; border-color: #555; }
+      button.key.recording { border-color: #8ab4f8; color: #8ab4f8; }
+      .error { color: #f28b82; }
+    }
+  </style>
+</head>
+<body>
+  <section>
+    <h2>Global Shortcuts</h2>
+    <div class="row"><span>Show / Hide Window</span><button class="key" data-action="toggle"></button></div>
+    <div class="row"><span>New Chat</span><button class="key" data-action="newChat"></button></div>
+    <div class="error" id="error"></div>
+    <div class="actions">
+      <span class="hint" id="hint">Click a shortcut, then press the new keys.</span>
+      <button id="reset">Restore Defaults</button>
+    </div>
+  </section>
+  <section>
+    <h2>Startup</h2>
+    <div class="row">
+      <label for="login">Launch at login (runs in the tray)</label>
+      <input type="checkbox" id="login">
+    </div>
+  </section>
+  <script>
+    const invoke = window.__TAURI_INTERNALS__.invoke;
+    const errorBox = document.getElementById('error');
+    const hint = document.getElementById('hint');
+    const keyButtons = document.querySelectorAll('button.key');
+    const login = document.getElementById('login');
+    let recording = null;
+
+    const MODIFIER_CODES = ['ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight'];
+
+    function show(view) {
+      for (const button of keyButtons) {
+        button.textContent = button.dataset.action === 'toggle' ? view.toggleShortcut : view.newChatShortcut;
+      }
+      login.checked = view.launchAtLogin;
+    }
+
+    function setError(message) {
+      errorBox.textContent = message || '';
+    }
+
+    async function stopRecording() {
+      if (!recording) return;
+      recording.classList.remove('recording');
+      recording = null;
+      hint.textContent = 'Click a shortcut, then press the new keys.';
+      await invoke('set_recording', { recording: false });
+      show(await invoke('get_settings'));
+    }
+
+    async function startRecording(button) {
+      await stopRecording();
+      setError('');
+      recording = button;
+      button.classList.add('recording');
+      button.textContent = 'Press keys…';
+      hint.textContent = 'Esc to cancel.';
+      await invoke('set_recording', { recording: true });
+    }
+
+    // KeyboardEvent.code → the accelerator key name the app understands.
+    function keyName(code) {
+      if (code.startsWith('Key')) return code.slice(3);
+      if (code.startsWith('Digit')) return code.slice(5);
+      return code;
+    }
+
+    function accelerator(event) {
+      const parts = [];
+      if (event.ctrlKey) parts.push('Ctrl');
+      if (event.altKey) parts.push('Alt');
+      if (event.shiftKey) parts.push('Shift');
+      if (event.metaKey) parts.push('Super');
+      parts.push(keyName(event.code));
+      return parts.join('+');
+    }
+
+    document.addEventListener('keydown', async (event) => {
+      if (!recording) {
+        if (event.key === 'Escape') invoke('close_settings');
+        return;
+      }
+      event.preventDefault();
+      if (event.key === 'Escape') { await stopRecording(); return; }
+      if (MODIFIER_CODES.includes(event.code)) return;
+      const action = recording.dataset.action;
+      try {
+        show(await invoke('set_shortcut', { action, accelerator: accelerator(event) }));
+      } catch (message) {
+        setError(String(message));
+      }
+      await stopRecording();
+    });
+
+    for (const button of keyButtons) {
+      button.addEventListener('click', () => startRecording(button));
+    }
+
+    document.getElementById('reset').addEventListener('click', async () => {
+      await stopRecording();
+      setError('');
+      show(await invoke('reset_shortcuts'));
+    });
+
+    login.addEventListener('change', async () => {
+      setError('');
+      try {
+        show(await invoke('set_launch_at_login', { enabled: login.checked }));
+      } catch (message) {
+        setError(String(message));
+        show(await invoke('get_settings'));
+      }
+    });
+
+    invoke('get_settings').then(show);
+  </script>
+</body>
+</html>

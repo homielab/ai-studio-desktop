@@ -14,6 +14,7 @@ use tauri_plugin_opener::OpenerExt;
 use crate::{
     links,
     mode::{self, Mode},
+    window_state,
 };
 
 pub const MAIN: &str = "main";
@@ -129,19 +130,30 @@ fn open_new_window<R: Runtime>(
     }
 }
 
-pub fn create_main<R: Runtime>(app: &AppHandle<R>, mode: Mode) -> tauri::Result<()> {
+/// Creates the main window where it was last time (centered the first time);
+/// `visible: false` keeps it hidden (launched at login).
+pub fn create_main<R: Runtime>(app: &AppHandle<R>, mode: Mode, visible: bool) -> tauri::Result<()> {
     let url = WebviewUrl::External(mode.url().parse().expect("valid URL"));
     let builder = WebviewWindowBuilder::new(app, MAIN, url)
         .title(mode.title())
         .inner_size(1280.0, 800.0)
+        .center()
+        .visible(false)
         .on_page_load(|window, payload| {
             if payload.event() == PageLoadEvent::Finished
-                && window.state::<PendingFocus>().0.swap(false, Ordering::SeqCst)
+                && window
+                    .state::<PendingFocus>()
+                    .0
+                    .swap(false, Ordering::SeqCst)
             {
                 let _ = window.eval(FOCUS_INPUT_SCRIPT);
             }
         });
-    with_web_settings(builder, app).build()?;
+    let window = with_web_settings(builder, app).build()?;
+    window_state::restore(&window);
+    if visible {
+        window.show()?;
+    }
     Ok(())
 }
 

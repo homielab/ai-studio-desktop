@@ -6,9 +6,11 @@ mod links;
 mod menu;
 mod mode;
 mod reset;
+mod settings;
 mod shortcuts;
 mod tray;
 mod window;
+mod window_state;
 
 use std::sync::{atomic::AtomicBool, Mutex};
 
@@ -16,7 +18,9 @@ use tauri::{Manager, WindowEvent};
 
 use crate::{
     mode::CurrentMode,
+    settings::SettingsState,
     window::{PendingFocus, Zoom},
+    window_state::WindowState,
 };
 
 fn main() {
@@ -26,11 +30,23 @@ fn main() {
             window::show_main(app);
         }))
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            Some(vec![settings::AUTOSTART_ARG]),
+        ))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
-        .register_uri_scheme_protocol(shortcuts::PROTOCOL, |_ctx, _request| {
-            shortcuts::html_response()
+        .register_uri_scheme_protocol(shortcuts::PROTOCOL, |ctx, _request| {
+            shortcuts::html_response(ctx.app_handle())
         })
+        .invoke_handler(tauri::generate_handler![
+            settings::get_settings,
+            settings::set_shortcut,
+            settings::reset_shortcuts,
+            settings::set_recording,
+            settings::set_launch_at_login,
+            settings::close_settings,
+        ])
         .on_menu_event(|app, event| menu::handle(app, event.id().as_ref()))
         .setup(|app| {
             let handle = app.handle();
@@ -39,7 +55,9 @@ fn main() {
             app.manage(CurrentMode(Mutex::new(mode)));
             app.manage(PendingFocus(AtomicBool::new(false)));
             app.manage(Zoom(Mutex::new(1.0)));
-            window::create_main(handle, mode)?;
+            app.manage(SettingsState(Mutex::new(settings::load(handle))));
+            app.manage(WindowState::default());
+            window::create_main(handle, mode, !settings::launched_at_login())?;
 
             let app_menu = menu::build(handle)?;
             #[cfg(target_os = "macos")]
@@ -49,27 +67,33 @@ fn main() {
                 main.set_menu(app_menu)?;
             }
 
-            shortcuts::register_global(handle)?;
+            shortcuts::reregister(handle);
             tray::create(handle)?;
             mode::ask_on_first_run(handle);
             Ok(())
         })
         // Closing the main window hides it; the app keeps running in the tray.
         .on_window_event(|window, event| {
-            if let WindowEvent::CloseRequested { api, .. } = event {
-                if window.label() == window::MAIN {
+            if window.label() != window::MAIN {
+                return;
+            }
+            match event {
+                WindowEvent::CloseRequested { api, .. } => {
                     api.prevent_close();
+                    window_state::save(window.app_handle());
                     let _ = window.hide();
                 }
+                WindowEvent::Moved(_) | WindowEvent::Resized(_) => window_state::track(window),
+                _ => {}
             }
         })
         .build(tauri::generate_context!())
         .expect("error while building the application")
-        .run(|_app, _event| {
+        .run(|app, event| match event {
+            tauri::RunEvent::ExitRequested { .. } => window_state::save(app),
             // macOS: clicking the Dock icon shows the hidden window again.
             #[cfg(target_os = "macos")]
-            if let tauri::RunEvent::Reopen { .. } = _event {
-                window::show_main(_app);
-            }
+            tauri::RunEvent::Reopen { .. } => window::show_main(app),
+            _ => {}
         });
 }

@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "settings",
+  "description": "Only the local Settings window may call the app's commands; Google's pages get no IPC access.",
+  "windows": ["settings"],
+  "permissions": [
+    "allow-get-settings",
+    "allow-set-shortcut",
+    "allow-reset-shortcuts",
+    "allow-set-recording",
+    "allow-set-launch-at-login",
+    "allow-close-settings"
+  ]
+}

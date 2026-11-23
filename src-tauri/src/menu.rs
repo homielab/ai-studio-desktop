@@ -10,7 +10,7 @@ use tauri::{
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 use tauri_plugin_opener::OpenerExt;
 
-use crate::{find, mode, reset, shortcuts, window};
+use crate::{find, mode, reset, settings, shortcuts, window};
 
 const ISSUES_URL: &str = "https://github.com/homielab/ai-studio-desktop/issues";
 
@@ -26,6 +26,7 @@ const SHORTCUTS: &str = "shortcuts";
 const REPORT_ISSUE: &str = "report-issue";
 const RESET_DATA: &str = "reset-data";
 const ABOUT: &str = "about";
+const SETTINGS: &str = "settings";
 const APP_QUIT: &str = "app-quit";
 
 /// Kept in app state so the Always on Top checkmark always reflects the real
@@ -60,6 +61,9 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let shortcuts_item = MenuItemBuilder::with_id(SHORTCUTS, "Keyboard Shortcuts").build(app)?;
     let report_issue = MenuItemBuilder::with_id(REPORT_ISSUE, "Report Issue").build(app)?;
     let reset_data = MenuItemBuilder::with_id(RESET_DATA, "Reset App Data…").build(app)?;
+    let settings_item = MenuItemBuilder::with_id(SETTINGS, "Settings…")
+        .accelerator("CmdOrCtrl+,")
+        .build(app)?;
 
     #[cfg(target_os = "macos")]
     let app_menu = {
@@ -70,6 +74,8 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
             .build(app)?;
         SubmenuBuilder::new(app, "Google AI Studio (Unofficial)")
             .item(&about)
+            .separator()
+            .item(&settings_item)
             .separator()
             .item(&PredefinedMenuItem::services(app, None)?)
             .separator()
@@ -91,7 +97,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         let quit = MenuItemBuilder::with_id(APP_QUIT, "Quit")
             .accelerator("CmdOrCtrl+Q")
             .build(app)?;
-        file_builder = file_builder.item(&quit);
+        file_builder = file_builder.item(&settings_item).separator().item(&quit);
     }
     let file_menu = file_builder.build()?;
 
@@ -158,6 +164,7 @@ pub fn handle<R: Runtime>(app: &AppHandle<R>, id: &str) {
         }
         FIND => find::toggle(app),
         SHORTCUTS => shortcuts::show_window(app),
+        SETTINGS => settings::show_window(app),
         REPORT_ISSUE => {
             if let Err(error) = app.opener().open_url(ISSUES_URL, None::<&str>) {
                 eprintln!("failed to open issues page: {error}");
@@ -171,12 +178,15 @@ pub fn handle<R: Runtime>(app: &AppHandle<R>, id: &str) {
 }
 
 fn show_about<R: Runtime>(app: &AppHandle<R>) {
+    let global = settings::get(app);
     let mut dialog = app
         .dialog()
         .message(format!(
-            "Version: {}\n\nMode: {}\n\nDeveloped by Homielab.com\nNot affiliated with Google.",
+            "Version: {}\n\nMode: {}\n\nShow / Hide: {}\nNew Chat: {}\n\nDeveloped by Homielab.com\nNot affiliated with Google.",
             app.package_info().version,
             mode::current(app).short_name(),
+            shortcuts::display(&global.toggle_shortcut),
+            shortcuts::display(&global.new_chat_shortcut),
         ))
         .title("Google AI Studio (Unofficial)")
         .kind(MessageDialogKind::Info);

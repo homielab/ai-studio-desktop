@@ -2,6 +2,9 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Google AI Studio (Unofficial)",
   "identifier": "com.homielab.aistudio",
+  "build": {
+    "frontendDist": "../ui"
+  },
   "app": {
     "windows": [],
     "security": {

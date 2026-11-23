@@ -30,10 +30,12 @@ This warning appears because the app is open-source and not digitally signed wit
 
 - **Dual Mode Support:** Switch between **AI Studio** (for prompting/devs) and **Gemini** (for general chat) via the View menu.
 - **Dedicated Workspace:** Runs as a standalone app with its own icon, keeping your AI workflow separate from Chrome tabs.
-- **Global Hotkey (Toggle):** Press `Ctrl+Shift+A` on macOS or Windows to instantly show/hide the window from anywhere.
-- **Quick New Chat:** Press `Ctrl+Shift+N` on macOS or Windows from anywhere (or `Cmd/Ctrl+N` in the app) to jump straight to a new conversation in your current mode.
+- **Global Hotkey (Toggle):** Press `Ctrl+Shift+A` on macOS or Windows to instantly show/hide the window from anywhere. You can change it in **Settings**.
+- **Quick New Chat:** Press `Ctrl+Shift+N` on macOS or Windows from anywhere (or `Cmd/Ctrl+N` in the app) to jump straight to a new conversation in your current mode. This global key can be changed in **Settings** too.
 - **Find in Page:** Search the current page with `Cmd/Ctrl+F` (`Enter` for next, `Shift+Enter` for previous, `Esc` to close).
 - **Keyboard Shortcuts:** View all available shortcuts anytime from the **Help** menu.
+- **Settings:** Open with `Cmd+,` (app menu on macOS) or `Ctrl+,` (File menu on Windows) to change the global shortcuts, turn on **Launch at login** (the app starts quietly in the tray), or restore the default keys.
+- **Remembers Its Place:** The window reopens at the size and position you left it, maximized if it was. If that screen is no longer connected, it opens in the middle of your main screen.
 - **Reset App Data:** Sign out, reset settings, and restart the app from the **Help** menu.
 - **System Tray Support:** Closing the window keeps the app running in the system tray (the menu bar on macOS), so your session stays alive. Click the tray icon to show or hide the window; choose **Quit** in its menu to exit.
 - **Single Window:** Opening the app again brings the running window to the front.
@@ -72,8 +74,11 @@ This is a false alarm common with open-source software. Here is how to install i
 | **Find in Page**                  | `Cmd + F`          | `Ctrl + F`         |
 | **Reload**                        | `Cmd + R`          | `Ctrl + R`         |
 | **Zoom In / Out / Reset**         | `Cmd + = / - / 0`  | `Ctrl + = / - / 0` |
+| **Settings**                      | `Cmd + ,`          | `Ctrl + ,`         |
 | **Switch Mode**                   | View menu          | View menu          |
 | **Quit**                          | `Cmd + Q`          | `Ctrl + Q`         |
+
+The two "anywhere" shortcuts are the defaults; change them in **Settings**.
 
 ## 📦 Build from Source
 

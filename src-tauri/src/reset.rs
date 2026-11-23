@@ -1,5 +1,6 @@
 //! "Reset App Data": signs out (deletes the web view's cookies and storage),
-//! forgets the chosen mode and the first-run answer, then restarts the app.
+//! forgets the chosen mode, the first-run answer, the settings (shortcuts,
+//! launch at login) and the window place, then restarts the app.
 
 use std::{fs, io::ErrorKind, path::Path};
 
@@ -8,7 +9,7 @@ use tauri_plugin_dialog::{
     DialogExt, MessageDialogButtons, MessageDialogKind, MessageDialogResult,
 };
 
-use crate::{mode, window::main_window};
+use crate::{mode, settings, window::main_window, window_state};
 
 const RESET_LABEL: &str = "Reset & Restart";
 
@@ -48,7 +49,14 @@ fn remove_file(path: &Path) {
 }
 
 fn reset_and_restart<R: Runtime>(app: &AppHandle<R>) {
-    for name in [mode::MODE_FILE, mode::FIRST_RUN_FILE] {
+    window_state::forget(app);
+    settings::disable_launch_at_login(app);
+    for name in [
+        mode::MODE_FILE,
+        mode::FIRST_RUN_FILE,
+        settings::SETTINGS_FILE,
+        window_state::STATE_FILE,
+    ] {
         if let Some(path) = mode::data_file(app, name) {
             remove_file(&path);
         }
