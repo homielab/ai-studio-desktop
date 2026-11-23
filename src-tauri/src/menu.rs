@@ -10,7 +10,7 @@ use tauri::{
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 use tauri_plugin_opener::OpenerExt;
 
-use crate::{find, mode, reset, settings, shortcuts, window};
+use crate::{find, mode, reset, settings, shortcuts, updater, window};
 
 const ISSUES_URL: &str = "https://github.com/homielab/ai-studio-desktop/issues";
 
@@ -24,6 +24,7 @@ const ALWAYS_ON_TOP: &str = "always-on-top";
 const FIND: &str = "find";
 const SHORTCUTS: &str = "shortcuts";
 const REPORT_ISSUE: &str = "report-issue";
+const CHECK_UPDATES: &str = "check-updates";
 const RESET_DATA: &str = "reset-data";
 const ABOUT: &str = "about";
 const SETTINGS: &str = "settings";
@@ -60,6 +61,8 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .build(app)?;
     let shortcuts_item = MenuItemBuilder::with_id(SHORTCUTS, "Keyboard Shortcuts").build(app)?;
     let report_issue = MenuItemBuilder::with_id(REPORT_ISSUE, "Report Issue").build(app)?;
+    let check_updates =
+        MenuItemBuilder::with_id(CHECK_UPDATES, "Check for Updates…").build(app)?;
     let reset_data = MenuItemBuilder::with_id(RESET_DATA, "Reset App Data…").build(app)?;
     let settings_item = MenuItemBuilder::with_id(SETTINGS, "Settings…")
         .accelerator("CmdOrCtrl+,")
@@ -129,6 +132,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .item(&shortcuts_item)
         .separator()
         .item(&report_issue)
+        .item(&check_updates)
         .separator()
         .item(&reset_data);
     #[cfg(not(target_os = "macos"))]
@@ -170,6 +174,7 @@ pub fn handle<R: Runtime>(app: &AppHandle<R>, id: &str) {
                 eprintln!("failed to open issues page: {error}");
             }
         }
+        CHECK_UPDATES => updater::check(app, true),
         RESET_DATA => reset::confirm(app),
         ABOUT => show_about(app),
         APP_QUIT => app.exit(0),

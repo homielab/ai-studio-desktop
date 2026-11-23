@@ -1,43 +1,165 @@
-name: Build & Release
+name: Release
 
+# Runs once per version tag: builds the macOS and Windows installers, then
+# creates a draft GitHub release with them and the updater's latest.json.
+# Publishing the draft is what makes installed apps update.
 on:
   push:
     tags:
-      - 'v*'
+      - "v*"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   build:
+    name: Build (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
-
+    timeout-minutes: 45
     strategy:
       matrix:
-        os: [macos-latest, windows-latest]
+        include:
+          - name: macOS
+            os: macos-latest # Apple Silicon
+            bundles: app,dmg
+          - name: Windows
+            os: windows-latest
+            bundles: nsis
 
     steps:
-      - name: Check out Git repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Install Node.js
-        uses: actions/setup-node@v4
+      - name: Check the tag, version and updater key
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          cargo_version="$(sed -n 's/^version = "\(.*\)"/\1/p' src-tauri/Cargo.toml | head -n 1)"
+          if [ "$version" != "$cargo_version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $cargo_version in src-tauri/Cargo.toml"
+            exit 1
+          fi
+          if grep -q '"pubkey": ""' src-tauri/tauri.conf.json; then
+            echo "::error::plugins.updater.pubkey in src-tauri/tauri.conf.json is empty"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - uses: oven-sh/setup-bun@v2
+
+      - uses: actions/cache@v6
         with:
-          node-version: 20
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
 
-      - name: Install Dependencies
-        run: npm ci
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
 
-      - name: Build & Release Mac
-        if: matrix.os == 'macos-latest'
+      - run: bun install --frozen-lockfile
+
+      # The repository's Apple secrets keep their electron-builder names;
+      # Tauri reads different ones, mapped here and in the build step:
+      #   CSC_LINK (base64 .p12)       -> imported below, APPLE_SIGNING_IDENTITY
+      #   CSC_KEY_PASSWORD             -> the .p12 password
+      #   APPLE_APP_SPECIFIC_PASSWORD  -> APPLE_PASSWORD
+      #   APPLE_ID, APPLE_TEAM_ID      -> same names
+      - name: Import the Developer ID certificate
+        if: runner.os == 'macOS'
         env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
-        run: npm run build -- --publish always --mac
+        run: |
+          keychain="$RUNNER_TEMP/build.keychain-db"
+          keychain_password="$(openssl rand -hex 16)"
+          echo "$CSC_LINK" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -t 3600 -u "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$CSC_KEY_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/certificate.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          identity="$(security find-identity -v -p codesigning "$keychain" | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -n 1)"
+          if [ -z "$identity" ]; then
+            echo "::error::No Developer ID Application certificate found in CSC_LINK"
+            exit 1
+          fi
+          echo "APPLE_SIGNING_IDENTITY=$identity" >> "$GITHUB_ENV"
 
-      - name: Build & Release Windows
-        if: matrix.os == 'windows-latest'
+      - name: Build, sign and notarize (macOS)
+        if: runner.os == 'macOS'
         env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
-        run: npm run build -- --publish always --win
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: bun run build --bundles ${{ matrix.bundles }} --config src-tauri/tauri.release.conf.json
+
+      - name: Build (Windows, not code-signed)
+        if: runner.os == 'Windows'
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: bun run build --bundles ${{ matrix.bundles }} --config src-tauri/tauri.release.conf.json
+
+      - name: Check the signature and notarization
+        if: runner.os == 'macOS'
+        run: |
+          app="$(ls -d src-tauri/target/release/bundle/macos/*.app)"
+          codesign --verify --deep --strict "$app"
+          xcrun stapler validate "$app"
+
+      - name: Collect the release files
+        run: |
+          bundle=src-tauri/target/release/bundle
+          mkdir dist
+          if [ "$RUNNER_OS" = macOS ]; then
+            cp "$bundle"/dmg/*.dmg "dist/ai-studio-desktop-$VERSION-mac-arm64.dmg"
+            cp "$bundle"/macos/*.app.tar.gz "dist/ai-studio-desktop-$VERSION-mac-arm64.app.tar.gz"
+            cp "$bundle"/macos/*.app.tar.gz.sig "dist/ai-studio-desktop-$VERSION-mac-arm64.app.tar.gz.sig"
+          else
+            cp "$bundle"/nsis/*-setup.exe "dist/ai-studio-desktop-setup-$VERSION.exe"
+            cp "$bundle"/nsis/*-setup.exe.sig "dist/ai-studio-desktop-setup-$VERSION.exe.sig"
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ runner.os }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    name: Draft the GitHub release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          pattern: release-*
+          merge-multiple: true
+
+      - name: Write the release notes and latest.json
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          bash scripts/release-manifest.sh "$version" dist \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME" > latest.json
+          bash scripts/release-manifest.sh --notes "$version" > notes.md
+          rm dist/*.sig
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$VERSION" --notes-file notes.md dist/* latest.json

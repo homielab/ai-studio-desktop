@@ -9,6 +9,7 @@ mod reset;
 mod settings;
 mod shortcuts;
 mod tray;
+mod updater;
 mod window;
 mod window_state;
 
@@ -36,6 +37,7 @@ fn main() {
         ))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .register_uri_scheme_protocol(shortcuts::PROTOCOL, |ctx, _request| {
             shortcuts::html_response(ctx.app_handle())
         })
@@ -57,6 +59,7 @@ fn main() {
             app.manage(Zoom(Mutex::new(1.0)));
             app.manage(SettingsState(Mutex::new(settings::load(handle))));
             app.manage(WindowState::default());
+            app.manage(updater::Busy::default());
             window::create_main(handle, mode, !settings::launched_at_login())?;
 
             let app_menu = menu::build(handle)?;
@@ -70,6 +73,7 @@ fn main() {
             shortcuts::reregister(handle);
             tray::create(handle)?;
             mode::ask_on_first_run(handle);
+            updater::check(handle, false);
             Ok(())
         })
         // Closing the main window hides it; the app keeps running in the tray.

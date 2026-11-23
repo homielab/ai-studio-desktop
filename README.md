@@ -22,7 +22,7 @@ If you download the file and Edge deletes it or says "This file is not commonly 
 4. In the popup, click **Show more** ⌵.
 5. Click **Keep anyway**.
 
-This warning appears because the app is open-source and not digitally signed with a paid certificate.
+This warning appears because the Windows installer is open-source and not digitally signed with a paid certificate.
 
 ---
 
@@ -40,28 +40,18 @@ This warning appears because the app is open-source and not digitally signed wit
 - **System Tray Support:** Closing the window keeps the app running in the system tray (the menu bar on macOS), so your session stays alive. Click the tray icon to show or hide the window; choose **Quit** in its menu to exit.
 - **Single Window:** Opening the app again brings the running window to the front.
 - **Safe Links:** Links to websites other than AI Studio, Gemini and Google sign-in open in your default browser.
-- **Auto-Updates:** The app automatically checks for new versions on startup.
+- **Auto-Updates:** The app checks for new versions on startup, downloads them in the background and asks you to restart. You can also check anytime with **Help → Check for Updates…**.
 - **Always on Top:** Toggle pin-mode via `Cmd/Ctrl+T` to keep the AI floating over your code editor.
 
-## ⚠️ Important: Installation & Security Warnings
+## ⚠️ Installation
 
-**Please Read:** This application is open-source and free. It is **not code-signed** with a paid certificate (which costs ~$100/year from Apple/Microsoft). Because of this, your operating system will flag it as "Unknown" or "Unsafe."
+**macOS** (Apple Silicon): open the `.dmg` and drag the app to your Applications folder. The app is signed and notarized by Apple, so it opens without security warnings.
 
-This is a false alarm common with open-source software. Here is how to install it:
-
-**Windows Users:**
+**Windows:** the installer is **not code-signed** (a certificate is a yearly cost for a free, open-source app), so Windows flags it as unknown. This is a false alarm common with open-source software:
 
 1. When you run the installer, you may see a blue "Windows protected your PC" window.
 2. Click **"More Info"**.
 3. Click the **"Run Anyway"** button.
-
-**macOS Users:**
-
-1. If you see _"The app is damaged"_ or _"Unidentified Developer"_:
-2. **Right-click** the app icon in your Applications folder.
-3. Select **Open** from the menu.
-4. Click **Open** in the pop-up dialog.
-   _(If that doesn't work, open Terminal and run: `xattr -cr /Applications/"Google AI Studio (Unofficial).app"`)_
 
 ## ⌨️ Shortcuts
 
