@@ -1,7 +1,6 @@
 node_modules/
-dist/
-out/
-release/
+target/
+src-tauri/gen/schemas/
 .DS_Store
 Thumbs.db
 .idea/

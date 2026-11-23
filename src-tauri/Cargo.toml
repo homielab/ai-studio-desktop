@@ -1,0 +1,18 @@
+[package]
+name = "ai-studio-desktop"
+version = "2.0.0"
+description = "Unofficial desktop client for Google AI Studio and Gemini"
+license = "MIT"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

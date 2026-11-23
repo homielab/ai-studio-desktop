@@ -10,7 +10,7 @@ This project allows you to access Google's most powerful AI models in a dedicate
 
 ## 📥 Download
 
-**[Download the latest version for Windows, Mac, and Linux here.](https://github.com/homielab/ai-studio-desktop/releases/latest)**
+**[Download the latest version for Windows and Mac here.](https://github.com/homielab/ai-studio-desktop/releases/latest)**
 
 ### ⚠️ Note for Windows Users (Microsoft Edge)
 
@@ -58,7 +58,7 @@ This is a false alarm common with open-source software. Here is how to install i
 
 ## ⌨️ Shortcuts
 
-| Feature                  | macOS              | Windows / Linux    |
+| Feature                  | macOS              | Windows            |
 | :----------------------- | :----------------- | :----------------- |
 | **Toggle Window**        | `Ctrl + Shift + A` | `Ctrl + Shift + A` |
 | **New Chat**             | `Cmd + Shift + N`  | `Ctrl + Shift + N` |
@@ -69,9 +69,9 @@ This is a false alarm common with open-source software. Here is how to install i
 
 ## 📦 Build from Source
 
-If you prefer to build it yourself rather than downloading the installer:
+The app is built with [Tauri 2](https://tauri.app). If you prefer to build it yourself rather than downloading the installer:
 
-1.  Ensure you have [Node.js](https://nodejs.org/) installed.
+1.  Install [Bun](https://bun.sh) and [Rust](https://rustup.rs) (stable). On Windows you also need the [Microsoft C++ Build Tools](https://tauri.app/start/prerequisites/#windows).
 2.  Clone this repository:
     ```bash
     git clone https://github.com/homielab/ai-studio-desktop.git
@@ -79,26 +79,28 @@ If you prefer to build it yourself rather than downloading the installer:
     ```
 3.  Install dependencies:
     ```bash
-    npm install
+    bun install
     ```
 4.  Run the app:
     ```bash
-    npm start
+    bun run dev
     ```
-5.  Build executable (Output goes to `dist/` folder):
+5.  Build the app and its installer (output goes to `src-tauri/target/release/bundle/`):
     ```bash
-    npm run build
+    bun run build
     ```
+
+Linux is not an officially supported platform and no Linux builds are published.
 
 ## 🛠 Technical & Troubleshooting
 
 **"An internal error has occurred" / Login Issues**
-Google is very strict about browser fingerprints. This app uses a dynamic User-Agent strategy to match your specific OS (Windows/Mac/Linux).
+Google is very strict about browser fingerprints. This app identifies itself as the browser engine built into your system (Safari on macOS, Microsoft Edge on Windows).
 If you encounter login issues:
 
-1.  **Clear Cache:** Delete the application data folder:
-    - **Windows:** `%APPDATA%/Google AI Studio (Unofficial)`
-    - **Mac:** `~/Library/Application Support/Google AI Studio (Unofficial)`
+1.  **Clear Cache:** Quit the app and delete its data folders:
+    - **Windows:** `%LOCALAPPDATA%\com.homielab.aistudio`
+    - **Mac:** `~/Library/WebKit/com.homielab.aistudio` and `~/Library/Caches/com.homielab.aistudio`
 2.  Restart the app.
 
 **First Run**

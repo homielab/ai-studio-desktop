@@ -1,68 +1,14 @@
 {
   "name": "ai-studio-desktop",
-  "productName": "Google AI Studio (Unofficial)",
-  "version": "1.5.2",
-  "description": "Unofficial desktop client for Google AI Studio",
-  "main": "src/main.js",
-  "build": {
-    "appId": "com.homielab.aistudio",
-    "productName": "Google AI Studio (Unofficial)",
-    "publish": {
-      "provider": "github",
-      "owner": "homielab",
-      "repo": "ai-studio-desktop"
-    },
-    "directories": {
-      "output": "dist"
-    },
-    "win": {
-      "target": [
-        "nsis",
-        "zip"
-      ],
-      "icon": "icon.png"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
-    },
-    "mac": {
-      "target": [
-        "dmg",
-        "zip"
-      ],
-      "icon": "icon.png",
-      "category": "public.app-category.productivity",
-      "hardenedRuntime": true,
-      "gatekeeperAssess": false,
-      "entitlements": "entitlements.mac.plist",
-      "entitlementsInherit": "entitlements.mac.plist"
-    },
-    "linux": {
-      "target": "AppImage",
-      "icon": "icon.png",
-      "category": "Development"
-    }
-  },
+  "private": true,
+  "description": "Unofficial desktop client for Google AI Studio and Gemini",
+  "license": "MIT",
   "scripts": {
-    "start": "electron .",
-    "build": "electron-builder",
-    "postinstall": "electron-builder install-app-deps",
-    "release": "env-cmd -f .env electron-builder --publish always"
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
   "devDependencies": {
-    "electron": "^39.2.2",
-    "electron-builder": "^26.0.12",
-    "env-cmd": "^11.0.0"
-  },
-  "dependencies": {
-    "electron-log": "^5.4.3",
-    "electron-updater": "^6.6.2"
+    "@tauri-apps/cli": "^2"
   }
 }
