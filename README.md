@@ -30,8 +30,11 @@ This warning appears because the app is open-source and not digitally signed wit
 
 - **Dual Mode Support:** Switch between **AI Studio** (for prompting/devs) and **Gemini** (for general chat) via the View menu.
 - **Dedicated Workspace:** Runs as a standalone app with its own icon, keeping your AI workflow separate from Chrome tabs.
-- **Global Hotkey (Toggle):** Press `Cmd+Shift+A` (Mac) or `Ctrl+Shift+A` (Win) to instantly show/hide the window from anywhere.
-- **Quick New Chat:** Press `Cmd+Shift+N` (Mac) or `Ctrl+Shift+N` (Win) to jump straight to a new conversation in your current mode.
+- **Global Hotkey (Toggle):** Press `Ctrl+Shift+A` on macOS or Windows to instantly show/hide the window from anywhere.
+- **Quick New Chat:** Press `Ctrl+Shift+N` on macOS or Windows from anywhere (or `Cmd/Ctrl+N` in the app) to jump straight to a new conversation in your current mode.
+- **Find in Page:** Search the current page with `Cmd/Ctrl+F` (`Enter` for next, `Shift+Enter` for previous, `Esc` to close).
+- **Keyboard Shortcuts:** View all available shortcuts anytime from the **Help** menu.
+- **Reset App Data:** Sign out, reset settings, and restart the app from the **Help** menu.
 - **System Tray Support:** Closing the window keeps the app running in the system tray (the menu bar on macOS), so your session stays alive. Click the tray icon to show or hide the window; choose **Quit** in its menu to exit.
 - **Single Window:** Opening the app again brings the running window to the front.
 - **Safe Links:** Links to websites other than AI Studio, Gemini and Google sign-in open in your default browser.
@@ -60,14 +63,17 @@ This is a false alarm common with open-source software. Here is how to install i
 
 ## ⌨️ Shortcuts
 
-| Feature                  | macOS              | Windows            |
-| :----------------------- | :----------------- | :----------------- |
-| **Toggle Window**        | `Ctrl + Shift + A` | `Ctrl + Shift + A` |
-| **New Chat**             | `Cmd + Shift + N`  | `Ctrl + Shift + N` |
-| **Toggle Always on Top** | `Cmd + T`          | `Ctrl + T`         |
-| **Quit App**             | `Cmd + Q`          | `Ctrl + Q`         |
-| **Zoom In/Out**          | `Cmd + +/-`        | `Ctrl + +/-`       |
-| **Switch Mode**          | Menu -> View       | Menu -> View       |
+| Feature                           | macOS              | Windows            |
+| :-------------------------------- | :----------------- | :----------------- |
+| **Show / Hide Window (anywhere)** | `Ctrl + Shift + A` | `Ctrl + Shift + A` |
+| **New Chat (anywhere)**           | `Ctrl + Shift + N` | `Ctrl + Shift + N` |
+| **New Chat**                      | `Cmd + N`          | `Ctrl + N`         |
+| **Always on Top**                 | `Cmd + T`          | `Ctrl + T`         |
+| **Find in Page**                  | `Cmd + F`          | `Ctrl + F`         |
+| **Reload**                        | `Cmd + R`          | `Ctrl + R`         |
+| **Zoom In / Out / Reset**         | `Cmd + = / - / 0`  | `Ctrl + = / - / 0` |
+| **Switch Mode**                   | View menu          | View menu          |
+| **Quit**                          | `Cmd + Q`          | `Ctrl + Q`         |
 
 ## 📦 Build from Source
 

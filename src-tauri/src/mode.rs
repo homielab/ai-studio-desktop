@@ -8,8 +8,8 @@ use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogResult};
 
 use crate::window::main_window;
 
-const MODE_FILE: &str = "mode";
-const FIRST_RUN_FILE: &str = "first-run-complete";
+pub(crate) const MODE_FILE: &str = "mode";
+pub(crate) const FIRST_RUN_FILE: &str = "first-run-complete";
 
 const LABEL_AISTUDIO: &str = "Google AI Studio";
 const LABEL_GEMINI: &str = "Google Gemini";
@@ -26,6 +26,20 @@ impl Mode {
         match self {
             Mode::AiStudio => "https://aistudio.google.com",
             Mode::Gemini => "https://gemini.google.com",
+        }
+    }
+
+    pub fn new_chat_url(self) -> &'static str {
+        match self {
+            Mode::AiStudio => "https://aistudio.google.com/prompts/new_chat",
+            Mode::Gemini => "https://gemini.google.com/app",
+        }
+    }
+
+    pub fn short_name(self) -> &'static str {
+        match self {
+            Mode::AiStudio => "AI Studio",
+            Mode::Gemini => "Gemini",
         }
     }
 
@@ -63,11 +77,11 @@ impl Mode {
 #[derive(Default)]
 pub struct CurrentMode(pub Mutex<Mode>);
 
-fn data_file<R: Runtime>(app: &AppHandle<R>, name: &str) -> Option<PathBuf> {
+pub(crate) fn data_file<R: Runtime>(app: &AppHandle<R>, name: &str) -> Option<PathBuf> {
     app.path().app_data_dir().ok().map(|dir| dir.join(name))
 }
 
-fn write_data_file<R: Runtime>(app: &AppHandle<R>, name: &str, contents: &str) {
+pub(crate) fn write_data_file<R: Runtime>(app: &AppHandle<R>, name: &str, contents: &str) {
     let Some(path) = data_file(app, name) else {
         return;
     };
@@ -103,7 +117,6 @@ pub fn set<R: Runtime>(app: &AppHandle<R>, mode: Mode) {
 }
 
 /// Switches between AI Studio and Gemini.
-#[allow(dead_code)] // called from the app menu
 pub fn switch<R: Runtime>(app: &AppHandle<R>) {
     set(app, current(app).other());
 }
@@ -163,5 +176,12 @@ mod tests {
     fn switch_alternates() {
         assert_eq!(Mode::AiStudio.other(), Mode::Gemini);
         assert_eq!(Mode::Gemini.other(), Mode::AiStudio);
+    }
+
+    #[test]
+    fn new_chat_url_starts_with_mode_url() {
+        for mode in [Mode::AiStudio, Mode::Gemini] {
+            assert!(mode.new_chat_url().starts_with(mode.url()));
+        }
     }
 }
