@@ -10,7 +10,7 @@ This project allows you to access Google's most powerful AI models in a dedicate
 
 ## 📥 Download
 
-**[Download the latest version for Windows, Mac, and Linux here.](https://github.com/homielab/ai-studio-desktop/releases/latest)**
+[**Download the latest version for Windows, Mac, and Linux here.**](https://github.com/homielab/ai-studio-desktop/releases/latest)
 
 ### ⚠️ Note for Windows Users (Microsoft Edge)
 
@@ -54,7 +54,7 @@ This is a false alarm common with open-source software. Here is how to install i
 2. **Right-click** the app icon in your Applications folder.
 3. Select **Open** from the menu.
 4. Click **Open** in the pop-up dialog.
-   _(If that doesn't work, open Terminal and run: `xattr -cr /Applications/"Google AI Studio (Unofficial).app"`)_
+   *(If that doesn't work, open Terminal and run: `xattr -cr /Applications/"Google AI Studio (Unofficial).app"`)*
 
 ## ⌨️ Shortcuts
 
