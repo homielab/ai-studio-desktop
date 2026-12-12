@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-13
+
 ### Added
 - Find in page with Cmd/Ctrl+F.
 - Zoom and reload from the View menu.
