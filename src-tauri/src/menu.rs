@@ -61,8 +61,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .build(app)?;
     let shortcuts_item = MenuItemBuilder::with_id(SHORTCUTS, "Keyboard Shortcuts").build(app)?;
     let report_issue = MenuItemBuilder::with_id(REPORT_ISSUE, "Report Issue").build(app)?;
-    let check_updates =
-        MenuItemBuilder::with_id(CHECK_UPDATES, "Check for Updates…").build(app)?;
+    let check_updates = MenuItemBuilder::with_id(CHECK_UPDATES, "Check for Updates…").build(app)?;
     let reset_data = MenuItemBuilder::with_id(RESET_DATA, "Reset App Data…").build(app)?;
     let settings_item = MenuItemBuilder::with_id(SETTINGS, "Settings…")
         .accelerator("CmdOrCtrl+,")
