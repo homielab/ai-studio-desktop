@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-13
+
+### Changed
+- A fresh new app icon: a friendly keycap, ready for your Dock and taskbar.
+
 ## [2.0.0] - 2026-12-13
 
 ### Added

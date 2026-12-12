@@ -1,6 +1,6 @@
 [package]
 name = "ai-studio-desktop"
-version = "2.0.0"
+version = "2.1.0"
 description = "Unofficial desktop client for Google AI Studio and Gemini"
 license = "MIT"
 edition = "2021"
