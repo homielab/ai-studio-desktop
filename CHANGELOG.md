@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-29
+
 ### Added
 - Proxy setting: send the app's traffic through a SOCKS5 or HTTP proxy without changing the settings of your whole computer. On a Mac it needs macOS 14 or later.
 
