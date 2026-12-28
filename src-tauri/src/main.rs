@@ -5,6 +5,7 @@ mod find;
 mod links;
 mod menu;
 mod mode;
+mod proxy;
 mod reset;
 mod settings;
 mod shortcuts;
@@ -47,6 +48,7 @@ fn main() {
             settings::reset_shortcuts,
             settings::set_recording,
             settings::set_launch_at_login,
+            settings::set_proxy,
             settings::close_settings,
         ])
         .on_menu_event(|app, event| menu::handle(app, event.id().as_ref()))
@@ -60,6 +62,8 @@ fn main() {
             app.manage(SettingsState(Mutex::new(settings::load(handle))));
             app.manage(WindowState::default());
             app.manage(updater::Busy::default());
+            #[cfg(target_os = "macos")]
+            proxy::apply(handle);
             window::create_main(handle, mode, !settings::launched_at_login())?;
 
             let app_menu = menu::build(handle)?;

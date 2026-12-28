@@ -5,6 +5,7 @@ use tauri::{http::Response, AppHandle, Manager, Runtime, WebviewUrl, WebviewWind
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
 use crate::{
+    proxy,
     settings::{self, Settings},
     window,
 };
@@ -276,7 +277,7 @@ fn create_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
         builder = builder.parent(&main)?;
     }
 
-    let window = builder.build()?;
+    let window = proxy::with_proxy(builder, app).build()?;
     #[cfg(not(target_os = "macos"))]
     let _ = window.remove_menu();
     #[cfg(target_os = "macos")]

@@ -11,7 +11,7 @@ use tauri_plugin_dialog::{
 };
 use tauri_plugin_updater::{Update, UpdaterExt};
 
-use crate::{window::main_window, window_state};
+use crate::{proxy, window::main_window, window_state};
 
 const RESTART_LABEL: &str = "Restart";
 const LATER_LABEL: &str = "Later";
@@ -55,12 +55,14 @@ pub fn check<R: Runtime>(app: &AppHandle<R>, manual: bool) {
 
 async fn run<R: Runtime>(app: &AppHandle<R>, manual: bool) -> tauri_plugin_updater::Result<()> {
     let saver = app.clone();
-    let updater = app
+    let mut builder = app
         .updater_builder()
         // Windows: the installer closes the app, so keep the window place first.
-        .on_before_exit(move || window_state::save(&saver))
-        .build()?;
-    let Some(update) = updater.check().await? else {
+        .on_before_exit(move || window_state::save(&saver));
+    if let Some(proxy) = proxy::for_updater(app) {
+        builder = builder.proxy(proxy);
+    }
+    let Some(update) = builder.build()?.check().await? else {
         if manual {
             message(
                 app,

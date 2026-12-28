@@ -8,17 +8,18 @@
     h2 { margin: 0 0 4px; font-size: 1em; color: #888; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; font-size: 0.75em; }
     section { margin-bottom: 14px; }
     .row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e0e0e0; }
-    .row:last-child { border-bottom: none; }
+    .row:last-child, form.row { border-bottom: none; }
     button { font: inherit; font-size: 0.9em; padding: 3px 10px; border: 1px solid #ccc; border-radius: 5px; background: #fff; color: inherit; }
     button.key { min-width: 140px; font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-weight: bold; }
     button.key.recording { border-color: #1a73e8; color: #1a73e8; }
+    input[type=text] { flex: 1; min-width: 0; font: inherit; font-size: 0.9em; padding: 4px 8px; margin-right: 8px; border: 1px solid #ccc; border-radius: 5px; background: #fff; color: inherit; -webkit-user-select: text; user-select: text; }
     .error { color: #c5221f; font-size: 0.85em; min-height: 1.2em; margin-top: 4px; }
     .hint { color: #888; font-size: 0.8em; }
     .actions { display: flex; justify-content: space-between; align-items: center; }
     @media (prefers-color-scheme: dark) {
       body { background-color: #222; color: #eee; }
       .row { border-bottom-color: #3a3a3a; }
-      button { background: #3a3a3a; border-color: #555; }
+      button, input[type=text] { background: #3a3a3a; border-color: #555; }
       button.key.recording { border-color: #8ab4f8; color: #8ab4f8; }
       .error { color: #f28b82; }
     }
@@ -42,12 +43,23 @@
       <input type="checkbox" id="login">
     </div>
   </section>
+  <section>
+    <h2><label for="proxy">Proxy</label></h2>
+    <form class="row" id="proxy-form">
+      <input type="text" id="proxy" placeholder="socks5://127.0.0.1:1080" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button type="submit">Save &amp; Restart</button>
+    </form>
+    <div class="hint">SOCKS5 or HTTP, used only by this app. Leave empty for none.</div>
+    <div class="error" id="proxy-error"></div>
+  </section>
   <script>
     const invoke = window.__TAURI_INTERNALS__.invoke;
     const errorBox = document.getElementById('error');
     const hint = document.getElementById('hint');
     const keyButtons = document.querySelectorAll('button.key');
     const login = document.getElementById('login');
+    const proxy = document.getElementById('proxy');
+    const proxyError = document.getElementById('proxy-error');
     let recording = null;
 
     const MODIFIER_CODES = ['ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight'];
@@ -136,7 +148,22 @@
       }
     });
 
-    invoke('get_settings').then(show);
+    document.getElementById('proxy-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      proxyError.textContent = '';
+      try {
+        // The app restarts here unless nothing changed.
+        proxy.value = (await invoke('set_proxy', { proxy: proxy.value })).proxy;
+      } catch (message) {
+        proxyError.textContent = String(message);
+      }
+    });
+
+    // Filled in once, so changing another setting keeps what is being typed.
+    invoke('get_settings').then((view) => {
+      show(view);
+      proxy.value = view.proxy;
+    });
   </script>
 </body>
 </html>

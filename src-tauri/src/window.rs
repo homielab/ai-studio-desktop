@@ -14,7 +14,7 @@ use tauri_plugin_opener::OpenerExt;
 use crate::{
     links,
     mode::{self, Mode},
-    window_state,
+    proxy, window_state,
 };
 
 pub const MAIN: &str = "main";
@@ -85,12 +85,12 @@ fn user_agent() -> Option<String> {
 }
 
 /// Settings shared by the main window and its pop-ups: User-Agent, the link
-/// script and the new-window rule.
+/// script, the proxy and the new-window rule.
 fn with_web_settings<'a, R: Runtime, M: Manager<R>>(
     builder: WebviewWindowBuilder<'a, R, M>,
     app: &AppHandle<R>,
 ) -> WebviewWindowBuilder<'a, R, M> {
-    let mut builder = builder.initialization_script(links::link_script());
+    let mut builder = proxy::with_proxy(builder, app).initialization_script(links::link_script());
     if let Some(user_agent) = user_agent() {
         builder = builder.user_agent(&user_agent);
     }

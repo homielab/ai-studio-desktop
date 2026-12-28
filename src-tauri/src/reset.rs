@@ -1,6 +1,6 @@
 //! "Reset App Data": signs out (deletes the web view's cookies and storage),
 //! forgets the chosen mode, the first-run answer, the settings (shortcuts,
-//! launch at login) and the window place, then restarts the app.
+//! proxy, launch at login) and the window place, then restarts the app.
 
 use std::{fs, io::ErrorKind, path::Path};
 

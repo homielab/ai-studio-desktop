@@ -9,6 +9,7 @@
     "allow-reset-shortcuts",
     "allow-set-recording",
     "allow-set-launch-at-login",
+    "allow-set-proxy",
     "allow-close-settings"
   ]
 }

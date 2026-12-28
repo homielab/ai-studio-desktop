@@ -7,6 +7,7 @@ fn main() {
         "reset_shortcuts",
         "set_recording",
         "set_launch_at_login",
+        "set_proxy",
         "close_settings",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest))

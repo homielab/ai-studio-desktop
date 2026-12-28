@@ -1,4 +1,4 @@
-//! User settings (global shortcuts; launch at login lives in the OS) saved as
+//! User settings (global shortcuts, proxy; launch at login lives in the OS) saved as
 //! `settings.json` in the app data folder, and the Settings window with the
 //! only commands the app exposes over IPC.
 
@@ -10,8 +10,9 @@ use tauri_plugin_autostart::ManagerExt;
 
 use crate::{
     mode::{data_file, write_data_file},
+    proxy,
     shortcuts::{self, Action},
-    window,
+    window, window_state,
 };
 
 pub const WINDOW: &str = "settings";
@@ -28,6 +29,8 @@ pub const DEFAULT_NEW_CHAT: &str = "Ctrl+Shift+N";
 pub struct Settings {
     pub toggle_shortcut: String,
     pub new_chat_shortcut: String,
+    /// `scheme://host:port`, empty for none.
+    pub proxy: String,
 }
 
 impl Default for Settings {
@@ -35,6 +38,7 @@ impl Default for Settings {
         Self {
             toggle_shortcut: DEFAULT_TOGGLE.into(),
             new_chat_shortcut: DEFAULT_NEW_CHAT.into(),
+            proxy: String::new(),
         }
     }
 }
@@ -52,6 +56,11 @@ impl Settings {
             Action::Toggle => self.toggle_shortcut = accelerator,
             Action::NewChat => self.new_chat_shortcut = accelerator,
         }
+    }
+
+    fn reset_shortcuts(&mut self) {
+        self.toggle_shortcut = DEFAULT_TOGGLE.into();
+        self.new_chat_shortcut = DEFAULT_NEW_CHAT.into();
     }
 }
 
@@ -92,6 +101,7 @@ pub struct SettingsView {
     toggle_shortcut: String,
     new_chat_shortcut: String,
     launch_at_login: bool,
+    proxy: String,
 }
 
 fn view<R: Runtime>(app: &AppHandle<R>) -> SettingsView {
@@ -100,6 +110,7 @@ fn view<R: Runtime>(app: &AppHandle<R>) -> SettingsView {
         toggle_shortcut: shortcuts::display(&settings.toggle_shortcut),
         new_chat_shortcut: shortcuts::display(&settings.new_chat_shortcut),
         launch_at_login: app.autolaunch().is_enabled().unwrap_or(false),
+        proxy: settings.proxy,
     }
 }
 
@@ -124,7 +135,7 @@ pub fn set_shortcut(
 
 #[tauri::command]
 pub fn reset_shortcuts(app: AppHandle) -> SettingsView {
-    update(&app, |settings| *settings = Settings::default());
+    update(&app, Settings::reset_shortcuts);
     shortcuts::reregister(&app);
     view(&app)
 }
@@ -150,6 +161,22 @@ pub fn set_launch_at_login(app: AppHandle, enabled: bool) -> Result<SettingsView
     };
     result.map_err(|error| format!("Could not change Launch at Login: {error}"))?;
     Ok(view(&app))
+}
+
+/// Saves the proxy (empty: none) and restarts the app to use it. Returns only
+/// when nothing changed.
+#[tauri::command]
+pub fn set_proxy(app: AppHandle, proxy: String) -> Result<SettingsView, String> {
+    let proxy = proxy::normalize(&proxy)?;
+    if proxy == get(&app).proxy {
+        return Ok(view(&app));
+    }
+    if !proxy.is_empty() && !proxy::supported() {
+        return Err("A proxy needs macOS 14 or later.".into());
+    }
+    update(&app, |settings| settings.proxy = proxy);
+    window_state::save(&app);
+    app.restart();
 }
 
 #[tauri::command]
@@ -182,14 +209,14 @@ fn create_window<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     let mut builder =
         WebviewWindowBuilder::new(app, WINDOW, WebviewUrl::App("settings.html".into()))
             .title("Settings")
-            .inner_size(460.0, 300.0)
+            .inner_size(460.0, 420.0)
             .resizable(false)
             .minimizable(false)
             .maximizable(false);
     if let Some(main) = window::main_window(app) {
         builder = builder.parent(&main)?;
     }
-    let window = builder.build()?;
+    let window = proxy::with_proxy(builder, app).build()?;
 
     // Closing the window mid-recording must not leave the shortcuts off.
     let app_handle = app.clone();
@@ -216,5 +243,18 @@ mod tests {
             settings.new_chat_shortcut,
             Settings::default().new_chat_shortcut
         );
+        assert_eq!(settings.proxy, "");
+    }
+
+    #[test]
+    fn resetting_shortcuts_keeps_the_proxy() {
+        let mut settings = Settings {
+            toggle_shortcut: "Alt+Space".into(),
+            proxy: "socks5://127.0.0.1:1080".into(),
+            ..Settings::default()
+        };
+        settings.reset_shortcuts();
+        assert_eq!(settings.toggle_shortcut, super::DEFAULT_TOGGLE);
+        assert_eq!(settings.proxy, "socks5://127.0.0.1:1080");
     }
 }

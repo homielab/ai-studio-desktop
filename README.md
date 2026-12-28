@@ -44,6 +44,7 @@ If you download the file and Edge deletes it or says "This file is not commonly 
 - **Find in Page:** Search the current page with `Cmd/Ctrl+F` (`Enter` for next, `Shift+Enter` for previous, `Esc` to close).
 - **Keyboard Shortcuts:** View all available shortcuts anytime from the **Help** menu.
 - **Settings:** Open with `Cmd+,` (app menu on macOS) or `Ctrl+,` (File menu on Windows) to change the global shortcuts, turn on **Launch at login** (the app starts quietly in the tray), or restore the default keys.
+- **Proxy:** Enter a SOCKS5 or HTTP proxy in **Settings** (for example `socks5://127.0.0.1:1080`) to use it for this app only, including its update checks. The app restarts to apply it. Proxies with a user name and password are not supported; on a Mac this needs macOS 14 or later.
 - **Remembers Its Place:** The window reopens at the size and position you left it, maximized if it was. If that screen is no longer connected, it opens in the middle of your main screen.
 - **Reset App Data:** Sign out, reset settings, and restart the app from the **Help** menu.
 - **System Tray Support:** Closing the window keeps the app running in the system tray (the menu bar on macOS), so your session stays alive. Click the tray icon to show or hide the window; choose **Quit** in its menu to exit.
@@ -103,7 +104,7 @@ Sign in with your Google account inside the app the first time, just like in a b
 Version 2.0 stores its data in a new place, so you will need to sign in once more. On a Mac, open the app again after the update closes it.
 
 ### Does my data leave my computer?
-The app has no server, no account of its own, and no analytics. It loads Google's pages directly, exactly as your browser does, and contacts GitHub only to check for updates. What you type goes to Google under your Google account's terms.
+The app has no server, no account of its own, and no analytics. It loads Google's pages directly, exactly as your browser does (or through the proxy you set in **Settings**), and contacts GitHub only to check for updates. What you type goes to Google under your Google account's terms.
 
 ### Is there a Linux version?
 No builds are published and Linux is not officially supported. You can [build from source](#build-from-source).
