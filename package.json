@@ -4,6 +4,7 @@
   "description": "Unofficial desktop client for Google AI Studio and Gemini",
   "license": "MIT",
   "scripts": {
+    "lint": "bun lint",
     "tauri": "tauri",
     "dev": "tauri dev",
     "build": "tauri build"
